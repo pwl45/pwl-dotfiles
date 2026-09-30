@@ -35,6 +35,7 @@ fi
 
 setopt INC_APPEND_HISTORY
 setopt HIST_REDUCE_BLANKS # trim whitespace before putting in history
+setopt interactive_comments
 
 # Share history between all active zsh sessions
 setopt SHARE_HISTORY
