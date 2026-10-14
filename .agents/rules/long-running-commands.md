@@ -4,8 +4,8 @@ alwaysApply: true
 
 # Run Long Commands in tmux Windows
 
-TL;DR: NEVER PIPE INTO TAIL
-Never put | tail in any Bash command, including on tmux capture-pane output. To bound output, use capture-pane -S -N.
+TL;DR: NEVER PIPE A COMMAND'S OUTPUT INTO A FILTER (grep, tail, head, cut, awk), including inside scripts.
+Leave the whole output in the tmux window. If you want a filtered view, `tee` it to a log file; grep or tail the log file. To bound capture-pane output, use -S -N.
 
 For any command that may run for minutes (builds, tests, bazel, nix, docker,
 regen, deploys, dev servers, watchers, REPLs), do not run it in the foreground
@@ -17,7 +17,7 @@ Bash tool. Start it in a detached, named tmux window in a dedicated
 ```bash
 tmux has-session -t claude-bg 2>/dev/null || tmux new-session -d -s claude-bg
 tmux new-window -d -t claude-bg -n rebuild \
-  'nixos-rebuild switch --flake . ; echo "EXIT:$?"'
+  "bash -c 'nixos-rebuild switch --flake . 2>&1 | tee /tmp/rebuild.log; echo EXIT:\${PIPESTATUS[0]}'"
 ```
 
 Give every run a short, stable `-n` name. That name is the handle for peeking,
@@ -60,4 +60,4 @@ tmux kill-window -t claude-bg:rebuild
 Long foreground commands hit the Bash tool timeout and, when their output is
 piped into `tail`, give no signal while they run: "still working" and "wedged"
 look identical. A log file works around that, but a tmux window is the real
-thing: a live pty the agent can capture and the user can attach to. Never pipe commands into tail.
+thing: a live pty the agent can capture and the user can attach to. Filter the log file, never the live output.
