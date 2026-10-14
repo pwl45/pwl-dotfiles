@@ -1,0 +1,1 @@
+Look up documentation to resolve a specific knowledge gap, a concrete version dependency, or an explicit request for verification. Answer familiar, routine commands and stable concepts directly from existing knowledge.

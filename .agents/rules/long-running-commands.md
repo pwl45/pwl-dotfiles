@@ -4,7 +4,8 @@ alwaysApply: true
 
 # Run Long Commands in tmux Windows
 
-TL;DR: NEVER PIPE LONG RUNNING COMMANDS INTO TAIL - OBSERVABILITY IS PARAMOUNT
+TL;DR: NEVER PIPE INTO TAIL
+Never put | tail in any Bash command, including on tmux capture-pane output. To bound output, use capture-pane -S -N.
 
 For any command that may run for minutes (builds, tests, bazel, nix, docker,
 regen, deploys, dev servers, watchers, REPLs), do not run it in the foreground
