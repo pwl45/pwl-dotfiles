@@ -175,6 +175,17 @@ nnoremap <Leader>w <C-w>
 nmap <Leader>wf :vs<cr>:Files<cr>
 nmap <Leader>wg :vs<cr>:Files ~<cr>
 nmap <Leader>wF :vs<cr>:Files ~<cr>
+" Resize the current split; hold Ctrl and tap to keep growing/shrinking.
+nnoremap <C-Left> <C-w><
+nnoremap <C-Right> <C-w>>
+nnoremap <C-Down> <C-w>-
+nnoremap <C-Up> <C-w>+
+
+augroup equalize_on_resize
+  autocmd!
+  " 'equalalways' only rebalances on split/close, not when the terminal resizes.
+  autocmd VimResized * wincmd =
+augroup END
 
 " Shortcutting file navigation. TODO: Make this better, use projectile or something similar.
 " (l)ist and switch buffers
