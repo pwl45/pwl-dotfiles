@@ -54,6 +54,9 @@ MYVIMRC=$HOME/.config/nvim/init.vim
 export EDITOR=nvim
 export SUDO_EDITOR=$(which nvim)
 
+# Fall back to GNOME's ssh-agent when the env lost SSH_AUTH_SOCK (e.g. in tmux)
+[ -z "$SSH_AUTH_SOCK" ] && [ -S "$XDG_RUNTIME_DIR/gcr/ssh" ] && export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/gcr/ssh"
+
 # Basic auto/tab complete:
 # Extra completions from nixpkgs (symlinked to ~/.zsh/completions by home-manager;
 # must precede compinit for the files to be picked up)

@@ -389,6 +389,24 @@ cdg(){
     fi
 }
 
+# cd to a git worktree picked by branch name; outside a repo, picks from ~/lemi's worktrees.
+gwt(){
+    local print=0 repo dir
+    [[ $1 == -p ]] && { print=1; shift }
+    repo=$(git rev-parse --show-toplevel 2>/dev/null) || repo=$HOME/lemi
+    dir=$(git -C "$repo" worktree list --porcelain | awk '
+        /^worktree / { path = substr($0, 10) }
+        /^branch /   { sub("refs/heads/", "", $2); print $2 "\t" path }
+        /^detached/  { print "(detached)\t" path }
+    ' | fzf --delimiter='\t' --select-1 --query="$*" | cut -f2) || return
+    [[ -n $dir ]] || return
+    if (( print )); then
+        printf '%q ' cdl "$dir"
+    else
+        cdl "$dir"
+    fi
+}
+
 cdlr(){
     tmp=$( fd -H -t d | fzf )
     if [ ! -z $tmp ]; then
@@ -649,6 +667,7 @@ nfng() {
 # claude
 alias claude='claude --dangerously-skip-permissions'
 alias codex='codex --yolo'
+alias codexl='codex -c model_context_window=1000000 -c model_auto_compact_token_limit=900000'
 
 claude-glm() {
     ANTHROPIC_BASE_URL="https://openrouter.ai/api" \
@@ -691,6 +710,8 @@ bind_command '^s' dssh 'dssh.sh -p'
 bind_command '^g' gcfz 'gcfz -p'
 
 bind_command '^p' cdg 'cdg -p'
+
+bind_command '^o' gwt 'gwt -p'
 
 bind_function '^h' back 'cd ..'
 # remap control enter to do autosuggest
