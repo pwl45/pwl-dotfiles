@@ -17,7 +17,7 @@ Bash tool. Start it in a detached, named tmux window in a dedicated
 ```bash
 tmux has-session -t claude-bg 2>/dev/null || tmux new-session -d -s claude-bg
 tmux new-window -d -t claude-bg -n rebuild \
-  "bash -c 'nixos-rebuild switch --flake . 2>&1 | tee /tmp/rebuild.log; echo EXIT:\${PIPESTATUS[0]}'"
+  "bash -c 'nixos-rebuild switch --flake . 2>&1 | tee /tmp/rebuild.log; echo EXIT:\${PIPESTATUS[0]} | tee -a /tmp/rebuild.log'"
 ```
 
 Give every run a short, stable `-n` name. That name is the handle for peeking,
@@ -27,11 +27,14 @@ silent, not block-buffered into a pipe.
 
 ## Check on it
 
-The `EXIT:` line that the command prints at the end is the completion signal.
-Its presence is success or failure; its absence means still running.
+The `EXIT:` line at the end is the completion signal. Its presence is success
+or failure; its absence means still running. Check for it in the log, which
+only has it because the command line appends it (`tee -a` above). Never wait on
+a marker that only goes to the window.
 
 ```bash
-tmux capture-pane -p -t claude-bg:rebuild -S -200
+tmux capture-pane -p -t claude-bg:rebuild -S -200   # interim output
+grep '^EXIT:' /tmp/rebuild.log                      # finished?
 ```
 
 Do not poll in a loop. Launch the run, continue with other work, and peek only
