@@ -107,6 +107,9 @@
       enable = true;
     };
     fugitive.enable = true;
+    cmp-path.package = pkgs.vimPlugins.cmp-path.overrideAttrs (old: {
+      patches = (old.patches or [ ]) ++ [ ./nvim/cmp-path-skip-dir-stat.patch ];
+    });
     cmp = {
       enable = true;
       autoEnableSources = true;
