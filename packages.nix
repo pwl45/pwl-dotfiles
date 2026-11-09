@@ -37,7 +37,7 @@ let
     tmux
     jq
     zoxide
-    python3
+    (python3.withPackages (ps: [ ps.selenium ]))
     dnsutils
     bc
   ]
@@ -56,6 +56,7 @@ let
     podman
     git-filter-repo
     git-lfs
+    (prefer git)
     awscli2
     oauth2c
     claude-code
@@ -108,6 +109,7 @@ let
   ++ optionals isLinux [
     discord
     (prefer google-chrome)
+    geckodriver
     zoom-us
     sxhkd
     redshift
