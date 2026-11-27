@@ -52,6 +52,7 @@ let
   development = [
     ruby
     uv
+    elan
     crane
     podman
     git-filter-repo
@@ -60,8 +61,23 @@ let
     awscli2
     oauth2c
     claude-code
+
+    antigravity
     grok-build
-    unstablePkgs.codex
+    (unstablePkgs.codex.overrideAttrs (old: {
+      # nixpkgs' cargo setup hook forces *-sys crates onto system libraries,
+      # but the codex package doesn't provide them.
+      buildInputs =
+        old.buildInputs
+        ++ (with unstablePkgs; [
+          aws-lc
+          jemalloc
+          oniguruma
+          sqlite
+          zlib
+          zstd
+        ]);
+    }))
     bazel-buildtools
     gh
     acli

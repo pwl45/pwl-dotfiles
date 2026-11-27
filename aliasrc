@@ -713,6 +713,8 @@ bind_command '^p' cdg 'cdg -p'
 
 bind_command '^o' gwt 'gwt -p'
 
+bind_command '^t' tsg 'tmux-session-grep.sh -p'
+
 bind_function '^h' back 'cd ..'
 # remap control enter to do autosuggest
 bindkey '[13;5u' autosuggest-execute

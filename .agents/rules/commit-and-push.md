@@ -2,5 +2,4 @@
 alwaysApply: true
 ---
 
-During back-and-forth conversation, do not `git push`, force-push, create or edit a
-pull request, or change a PR's base branch unless asked to do so. Do not use the gh CLI to update a pull request description unless you've been explicitly asked or given permission to do so.
+Commit and push eagerly on dev branches. Commit history does not matter very much, and pushing then running validation is better than waiting for validation to finish before pushing because pushing early gives you a head start on CI and you can always re-push if validation uncovers a bug that you need to fix. Similarly, when working on a change that will result in a PR, create the PR early and push to it early and often.

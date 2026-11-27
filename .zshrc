@@ -112,7 +112,6 @@ bindkey '^e' edit-command-line
 alias history="history 1"
 # Load aliases and shortcuts if existent.
 # [ -f "$HOME/.config/shortcutrc" ] && source "$HOME/.config/shortcutrc"
-[ -f "$HOME/.config/aliasrc" ] && source "$HOME/.config/aliasrc"
 
 # neofetch
 
@@ -124,6 +123,8 @@ if [ -n "${commands[fzf-share]}" ]; then
   source "$(fzf-share)/completion.zsh"
 fi
 bindkey '^I' expand-or-complete
+# After fzf's key-bindings so aliasrc's bindings (e.g. ^t) win.
+[ -f "$HOME/.config/aliasrc" ] && source "$HOME/.config/aliasrc"
 export FZF_DEFAULT_COMMAND="fd -HI"
 export FZF_DEFAULT_OPTS="--reverse --height 70%"
 export FZF_COMPLETION_TRIGGER=''

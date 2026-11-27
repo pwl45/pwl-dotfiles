@@ -186,6 +186,7 @@ in
       ".tmux.conf".source = link "${dotfiles}/.tmux.conf";
       ".config/alacritty/alacritty.toml".source = link "${dotfiles}/alacritty/alacritty.toml";
       ".config/ghostty/config".source = link "${dotfiles}/ghostty/config";
+      ".claude/statusline.sh".source = link "${dotfiles}/claude/statusline.sh";
       ".codex/AGENTS.md".text = builtins.concatStringsSep "\n\n" sharedRules;
       ".pi/agent/settings.json".source = link "${dotfiles}/.pi/agent/settings.json";
       ".hermes/config.yaml".source = link "${dotfiles}/hermes/config.yaml";
@@ -338,6 +339,16 @@ in
         kind: targets: lib.concatMapStrings (t: "linkLocal ${kind} ${t}\n") targets
       ) agentDirs
     )}
+  '';
+
+  # Claude Code rewrites ~/.claude/settings.json itself (/config, /model), so it
+  # stays a real file; the repo's keys are merged over it on each switch.
+  home.activation.claudeSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    settings="$HOME/.claude/settings.json"
+    run mkdir -p "$HOME/.claude"
+    [[ -f $settings ]] || run sh -c "echo '{}' > \"$settings\""
+    merged=$(${pkgs.jq}/bin/jq -s '.[0] * .[1]' "$settings" ${./claude/settings.json})
+    run sh -c 'printf "%s\n" "$1" > "$2"' _ "$merged" "$settings"
   '';
 
   # home-manager types KeyRepeat as int-only, so the ~50/s fractional rate
