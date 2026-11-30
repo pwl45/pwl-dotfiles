@@ -128,6 +128,13 @@
     displayManager.lightdm.enable = false;
     displayManager.startx.enable = true;
   };
+  # Compositor with vsync to stop video tearing on X11. startx never reaches
+  # graphical-session.target, so .xinitrc starts this user service directly.
+  services.picom = {
+    enable = true;
+    backend = "glx";
+    vSync = true;
+  };
   services.libinput = {
     touchpad.tapping = false;
   };

@@ -57,6 +57,7 @@
       persistencedSha256 = "sha256-50xYdgx7EEThbaMp4QS8GADbxj0mhBXh8QQN0tWMwRg=";
     };
     modesetting.enable = true;
+    # The open module hangs suspend in its PM_SUSPEND_PREPARE notifier on 595.84.
     open = false;
     nvidiaSettings = true;
     # Required for suspend/resume to work at all with the proprietary driver:
