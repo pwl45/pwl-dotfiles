@@ -6,8 +6,8 @@ super + ctrl + b
     $HOME/dynamic-bookmarks/bookmarks.sh -b google-chrome-stable
 super + shift + b
     $HOME/dynamic-bookmarks/bookmarks.sh  -n
-# super + q
-#     $HOME/pwl-dotfiles/scripts/qrclip.sh
+super + q
+    $HOME/pwl-dotfiles/scripts/ptt.py
 super + shift + d
     $HOME/dynamic-bookmarks/bookclip.sh
 super + shift + s
