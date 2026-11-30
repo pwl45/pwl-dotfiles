@@ -41,5 +41,5 @@ Host t480_local
 
 Host *
   StrictHostKeyChecking no
-  ForwardX11 yes
-  ForwardX11Trusted yes
+  # ForwardX11 yes
+  # ForwardX11Trusted yes

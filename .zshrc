@@ -35,6 +35,7 @@ fi
 
 setopt INC_APPEND_HISTORY
 setopt HIST_REDUCE_BLANKS # trim whitespace before putting in history
+setopt interactive_comments
 
 # Share history between all active zsh sessions
 setopt SHARE_HISTORY
@@ -52,6 +53,9 @@ HISTFILE=$HOME/.zhistory
 MYVIMRC=$HOME/.config/nvim/init.vim
 export EDITOR=nvim
 export SUDO_EDITOR=$(which nvim)
+
+# Fall back to GNOME's ssh-agent when the env lost SSH_AUTH_SOCK (e.g. in tmux)
+[ -z "$SSH_AUTH_SOCK" ] && [ -S "$XDG_RUNTIME_DIR/gcr/ssh" ] && export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/gcr/ssh"
 
 # Basic auto/tab complete:
 # Extra completions from nixpkgs (symlinked to ~/.zsh/completions by home-manager;
@@ -108,7 +112,6 @@ bindkey '^e' edit-command-line
 alias history="history 1"
 # Load aliases and shortcuts if existent.
 # [ -f "$HOME/.config/shortcutrc" ] && source "$HOME/.config/shortcutrc"
-[ -f "$HOME/.config/aliasrc" ] && source "$HOME/.config/aliasrc"
 
 # neofetch
 
@@ -120,6 +123,8 @@ if [ -n "${commands[fzf-share]}" ]; then
   source "$(fzf-share)/completion.zsh"
 fi
 bindkey '^I' expand-or-complete
+# After fzf's key-bindings so aliasrc's bindings (e.g. ^t) win.
+[ -f "$HOME/.config/aliasrc" ] && source "$HOME/.config/aliasrc"
 export FZF_DEFAULT_COMMAND="fd -HI"
 export FZF_DEFAULT_OPTS="--reverse --height 70%"
 export FZF_COMPLETION_TRIGGER=''

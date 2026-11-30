@@ -28,9 +28,9 @@ native_provider() {
 
 copy_native() {
     case "$1" in
-        pbcopy) pbcopy ;;
-        wayland) wl-copy ;;
-        xclip) xclip -i -selection clipboard ;;
+        pbcopy) echo 'pbcopy'; pbcopy ;;
+        wayland) echo 'wl-copy'; wl-copy ;;
+        xclip) echo 'xclip'; xclip -i -selection clipboard ;;
     esac
 }
 

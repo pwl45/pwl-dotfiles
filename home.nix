@@ -34,6 +34,24 @@ let
       ;
   };
 
+  # Where shared agent rules/skills get linked. Agent-specific dirs in the repo
+  # (e.g. .claude/skills) are linked only to themselves.
+  agentDirs = {
+    rules = [
+      ".agents/rules"
+      ".claude/rules"
+    ];
+    skills = [
+      ".agents/skills"
+      ".claude/skills"
+      ".codex/skills"
+      ".pi/agent/skills"
+    ];
+  };
+
+  # Untracked, machine-specific rules/ and skills/, linked like the shared ones.
+  localAgentFiles = "${config.xdg.configHome}/agents-local";
+
 in
 {
   imports = [
@@ -43,6 +61,7 @@ in
   home.username = username;
   home.homeDirectory =
     if pkgs.stdenv.hostPlatform.isDarwin then "/Users/${username}" else "/home/${username}";
+
   nixpkgs.overlays = [
     (
       final: prev:
@@ -136,16 +155,15 @@ in
         entries ".agents/rules"
       );
 
+      shared = lib.concatMapAttrs (
+        kind: targets: lib.mergeAttrsList (map (links ".agents/${kind}") targets)
+      ) agentDirs;
+
       # Agent-specific skills override shared skills with the same name.
       agentFiles =
-        links ".agents/rules" ".agents/rules"
-        // links ".agents/rules" ".claude/rules"
-        // links ".agents/skills" ".agents/skills"
-        // links ".agents/skills" ".claude/skills"
+        shared
         // links ".claude/skills" ".claude/skills"
-        // links ".agents/skills" ".codex/skills"
         // links ".codex/skills" ".codex/skills"
-        // links ".agents/skills" ".pi/agent/skills"
         // links ".pi/agent/skills" ".pi/agent/skills";
     in
     {
@@ -168,6 +186,7 @@ in
       ".tmux.conf".source = link "${dotfiles}/.tmux.conf";
       ".config/alacritty/alacritty.toml".source = link "${dotfiles}/alacritty/alacritty.toml";
       ".config/ghostty/config".source = link "${dotfiles}/ghostty/config";
+      ".claude/statusline.sh".source = link "${dotfiles}/claude/statusline.sh";
       ".codex/AGENTS.md".text = builtins.concatStringsSep "\n\n" sharedRules;
       ".pi/agent/settings.json".source = link "${dotfiles}/.pi/agent/settings.json";
       ".hermes/config.yaml".source = link "${dotfiles}/hermes/config.yaml";
@@ -240,10 +259,39 @@ in
       "text/x-c++"
     ];
   };
+  # Let the desktop session find .desktop files installed by Home Manager.
+  xdg.systemDirs.data = pkgs.lib.mkIf pkgs.stdenv.hostPlatform.isLinux [
+    "${config.home.profileDirectory}/share"
+    # Spec defaults, which apply only while XDG_DATA_DIRS is unset.
+    "/usr/local/share"
+    "/usr/share"
+  ];
+  # The desktop session's PATH has no Nix entries, so the default browser
+  # needs an absolute Exec.
+  xdg.desktopEntries.firefox = pkgs.lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    name = "Firefox";
+    genericName = "Web Browser";
+    exec = "${pkgs.firefox}/bin/firefox --name firefox %U";
+    icon = "firefox";
+    terminal = false;
+    type = "Application";
+    categories = [
+      "Network"
+      "WebBrowser"
+    ];
+    mimeType = [
+      "text/html"
+      "x-scheme-handler/http"
+      "x-scheme-handler/https"
+    ];
+  };
   xdg.mimeApps = pkgs.lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     enable = true;
     defaultApplications = {
       "x-scheme-handler/claude-cli" = "claude-code-url-handler.desktop";
+      "x-scheme-handler/http" = "firefox.desktop";
+      "x-scheme-handler/https" = "firefox.desktop";
+      "text/html" = "firefox.desktop";
       "text/english" = "st-nvim.desktop";
       "text/plain" = "st-nvim.desktop";
       "text/x-makefile" = "st-nvim.desktop";
@@ -268,6 +316,40 @@ in
     InitialKeyRepeat = 20; # ~300ms before repeat
     ApplePressAndHold = false; # hold-to-repeat instead of the accent popover
   };
+
+  # Flake eval can't read outside the repo, so local agent files are linked at
+  # activation instead of through home.file. Tracked files win on a name clash.
+  home.activation.localAgentFiles = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    linkLocal() {
+      local src="${localAgentFiles}/$1" dst="$HOME/$2" f
+      # Drop links whose local source was deleted.
+      for f in "$dst"/*; do
+        if [[ -L $f && ! -e $f && $(readlink "$f") == "$src/"* ]]; then run rm "$f"; fi
+      done
+      [[ -d $src ]] || return 0
+      run mkdir -p "$dst"
+      for f in "$src"/*; do
+        [[ -e $f ]] || continue
+        local target="$dst/$(basename "$f")"
+        [[ -e $target || -L $target ]] || run ln -s "$f" "$target"
+      done
+    }
+    ${lib.concatStrings (
+      lib.mapAttrsToList (
+        kind: targets: lib.concatMapStrings (t: "linkLocal ${kind} ${t}\n") targets
+      ) agentDirs
+    )}
+  '';
+
+  # Claude Code rewrites ~/.claude/settings.json itself (/config, /model), so it
+  # stays a real file; the repo's keys are merged over it on each switch.
+  home.activation.claudeSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    settings="$HOME/.claude/settings.json"
+    run mkdir -p "$HOME/.claude"
+    [[ -f $settings ]] || run sh -c "echo '{}' > \"$settings\""
+    merged=$(${pkgs.jq}/bin/jq -s '.[0] * .[1]' "$settings" ${./claude/settings.json})
+    run sh -c 'printf "%s\n" "$1" > "$2"' _ "$merged" "$settings"
+  '';
 
   # home-manager types KeyRepeat as int-only, so the ~50/s fractional rate
   # (1.3 ticks) goes through `defaults` directly, ordered after setDarwinDefaults

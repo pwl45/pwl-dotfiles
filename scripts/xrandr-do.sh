@@ -38,6 +38,11 @@ declare -a monitor_order=(
 "HDMI-1"
 )
 
+# xrandr --rotate value per output; unlisted outputs are normal
+declare -A monitor_rotation=(
+["DP-2"]="left"
+)
+
 readarray -t outputs <<< "$(xrandr -q | grep '^[^ ]\+\s*\(dis\)\?connected' | awk '{print $1}')"
 echo "${outputs[@]}"
 
@@ -69,9 +74,13 @@ do
     if monstat=$( grep "^$mon connected" <<< $status -A 1 ); then
 	mode=$( tail -n 1 <<< $monstat | awk '{print $1}')
 	num_mons=$((num_mons+1))
+	rotation=${monitor_rotation[$mon]:-normal}
 	monitor_width=${mode%x*} # from mode {xpos}x{ypos} truncate x{ypos}
-	echo "display $mon mode $mode offset ${xcoord}x0"
-	xrargs="${xrargs} --output ${mon} --mode $mode --pos ${xcoord}x0 --rotate normal"
+	if [[ "$rotation" == "left" || "$rotation" == "right" ]]; then
+	    monitor_width=${mode#*x} # sideways, so the mode's height spans x
+	fi
+	echo "display $mon mode $mode rotate $rotation offset ${xcoord}x0"
+	xrargs="${xrargs} --output ${mon} --mode $mode --pos ${xcoord}x0 --rotate $rotation"
 	xcoord=$((xcoord+monitor_width))
     else
 	xrargs="${xrargs} --output ${mon} --off"

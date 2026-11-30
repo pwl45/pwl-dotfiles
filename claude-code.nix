@@ -15,8 +15,8 @@
 }:
 
 let
-  version = "2.1.283";
-  hash = "sha256-GFlYPOMpIFlcYe+Gi+5S4bFZT3SG2yCZNeAfHl6ASuI=";
+  version = "2.1.322";
+  hash = "sha256-v7NwOtU4AkIyhFm8Yq2kveiue6V8bh7q25wA4Ih0xHg=";
 in
 stdenv.mkDerivation {
   pname = "claude-code";

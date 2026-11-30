@@ -1,0 +1,21 @@
+--- a/lua/cmp_path/init.lua	2026-11-08 14:52:21.767799363 -0800
++++ b/lua/cmp_path/init.lua	2026-11-08 14:52:25.991568750 -0800
+@@ -127,7 +127,8 @@
+     end
+ 
+     local path = dirname .. '/' .. name
+-    local stat = vim.loop.fs_stat(path)
++    -- Trust readdir for directories: stat on an automount point blocks until the mount succeeds.
++    local stat = fs_type ~= 'directory' and vim.loop.fs_stat(path) or nil
+     local lstat = nil
+     if stat then
+       fs_type = stat.type
+@@ -137,7 +138,7 @@
+       if not lstat then
+         return
+       end
+-    else
++    elseif fs_type ~= 'directory' then
+       return
+     end
+ 

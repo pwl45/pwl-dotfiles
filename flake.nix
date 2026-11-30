@@ -48,6 +48,7 @@
           system,
           environment,
           hermes,
+          hostname,
           terminalFontPixels ? null,
         }:
         let
@@ -72,7 +73,7 @@
               else
                 null;
             inherit customPkgs; # Pass the custom packages to home.nix
-            inherit username environment terminalFontPixels;
+            inherit username hostname environment terminalFontPixels;
             unstablePkgs = nixpkgs-unstable.legacyPackages.${system};
           };
           modules = [ ./home.nix ];
@@ -104,6 +105,7 @@
               (mkHomeConfiguration {
                 inherit
                   username
+                  hostname
                   system
                   terminalFontPixels
                   hermes

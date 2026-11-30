@@ -37,7 +37,7 @@ let
     tmux
     jq
     zoxide
-    python3
+    (python3.withPackages (ps: [ ps.selenium ]))
     dnsutils
     bc
   ]
@@ -53,15 +53,32 @@ let
     ruby
     csvlens
     uv
+    elan
     crane
     podman
     git-filter-repo
     git-lfs
+    (prefer git)
     awscli2
     oauth2c
     claude-code
+
+    antigravity
     grok-build
-    unstablePkgs.codex
+    (unstablePkgs.codex.overrideAttrs (old: {
+      # nixpkgs' cargo setup hook forces *-sys crates onto system libraries,
+      # but the codex package doesn't provide them.
+      buildInputs =
+        old.buildInputs
+        ++ (with unstablePkgs; [
+          aws-lc
+          jemalloc
+          oniguruma
+          sqlite
+          zlib
+          zstd
+        ]);
+    }))
     bazel-buildtools
     gh
     acli
@@ -110,6 +127,7 @@ let
   ++ optionals isLinux [
     discord
     (prefer google-chrome)
+    geckodriver
     zoom-us
     sxhkd
     redshift

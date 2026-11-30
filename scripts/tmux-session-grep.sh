@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Fuzzy-find a tmux pane by what is on its screen, then switch to it.
+# With -p, print the switch command instead of running it.
 #
 # Records are "label<TAB>text<TAB>target", one per scrollback line. fzf's own
 # matcher is disabled (--disabled) and each keystroke re-runs --search below;
@@ -24,13 +25,15 @@ if [ "${1:-}" = '--preview' ]; then
     exit 0
 fi
 
-# Re-entrant mode: grep the prebuilt index, keeping the first hit per pane.
+# Re-entrant mode: search the prebuilt index, keeping the first hit per pane.
 if [ "${1:-}" = '--search' ]; then
-    query=${2:-}
-    grep -F -i -- "$query" "$TMUX_GREP_INDEX" 2>/dev/null \
+    "$(dirname "$(realpath "$0")")/grep-all-terms.sh" "${2:-}" "$TMUX_GREP_INDEX" 2>/dev/null \
       | awk -F'\t' '!seen[$3]++'
     exit 0
 fi
+
+print=false
+[ "${1:-}" = '-p' ] && print=true
 
 index=$(mktemp -t tmux-grep.XXXXXX)
 trap 'rm -f "$index"' EXIT
@@ -72,4 +75,8 @@ target=$("$self" --search '' | fzf \
 
 [ -z "$target" ] && exit 0
 
+if "$print"; then
+    printf 'tmux switch-client -t %q 2>/dev/null || tmux attach -t %q' "$target" "$target"
+    exit 0
+fi
 tmux switch-client -t "$target" 2>/dev/null || tmux attach -t "$target"
