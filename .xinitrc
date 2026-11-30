@@ -10,6 +10,7 @@ setxkbmap -option ctrl:nocaps
 xcape -e 'Control_L=Escape'
 
 
+systemctl --user start picom # vsync compositor, defined in system/common.nix
 redshift & # nightshift stuff
 sxhkd &  # hotkeys
 $HOME/pwl-dotfiles/scripts/xrandr-do.sh # set up monitor layout
