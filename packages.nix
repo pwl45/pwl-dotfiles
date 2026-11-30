@@ -51,6 +51,7 @@ let
   # Development tools
   development = [
     ruby
+    csvlens
     uv
     crane
     podman
@@ -96,6 +97,7 @@ let
     (prefer firefox)
     qbittorrent
     browsh
+    playwright-mcp
     mpv
     imagemagick
     yt-dlp
@@ -138,6 +140,20 @@ let
     devour
     pamixer
     steam-run-free
+    whisper-cpp
+    alsa-utils
+    xdotool
+    # Interpreter for scripts/ptt.py's in-process speech models.
+    (writeShellScriptBin "ptt-python" ''
+      exec ${
+        python3.withPackages (p: [
+          p.sherpa-onnx
+          p.torch
+          p.torchaudio
+          p.transformers
+        ])
+      }/bin/python3 "$@"
+    '')
   ]
   ++ optionals isDarwin [
     ffmpeg
@@ -145,6 +161,10 @@ let
 
   gpu = [
     (llama-cpp.override { cudaSupport = true; })
+    # TODO: add (lib.hiPrio (whisper-cpp.override { cudaSupport = true; })) so scripts/ptt.py
+    # can run large-v3-turbo on the GPU, once a binary cache (e.g. on thoth) serves CUDA
+    # builds. Compiling it locally takes hours; with p53 on gpu_desktop, setting
+    # cudaCapabilities to its GPU (7.5) for that host would cut that a lot.
   ];
 
   # Fonts
